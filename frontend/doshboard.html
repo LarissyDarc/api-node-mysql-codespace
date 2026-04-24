@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Floréa Estética</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial;}
+
+body{display:flex;flex-direction:column;height:100vh;background:#0f0f0f;color:white;}
+
+header{
+display:flex;justify-content:space-between;align-items:center;
+padding:15px 30px;background:#000;
+}
+
+header button{
+background:#ff4d6d;border:none;padding:8px 15px;color:white;
+cursor:pointer;border-radius:5px;
+}
+
+.container{display:flex;flex:1;}
+
+.sidebar{width:220px;background:#111;padding:20px;}
+.sidebar ul{list-style:none;}
+.sidebar li{
+padding:12px;cursor:pointer;border-radius:5px;margin-bottom:5px;
+}
+.sidebar li:hover{background:#ff4d6d;}
+
+.content{flex:1;padding:30px;}
+
+.tela{display:none;}
+.tela.ativa{display:block;}
+
+.cards{display:flex;gap:20px;margin-top:20px;}
+.card{
+background:#1a1a1a;padding:20px;border-radius:10px;
+flex:1;text-align:center;
+}
+
+button{
+margin-top:10px;padding:10px;border:none;
+background:#ff4d6d;color:white;cursor:pointer;border-radius:5px;
+}
+
+ul{margin-top:15px;}
+li{margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
+
+li span{flex:1}
+
+/* MODAL */
+.modal{
+position:fixed;top:0;left:0;width:100%;height:100%;
+background:rgba(0,0,0,0.7);
+display:none;justify-content:center;align-items:center;
+}
+
+.modal-content{
+background:#1a1a1a;padding:30px;border-radius:12px;width:300px;
+text-align:center;
+}
+
+.modal-content input{
+width:100%;padding:10px;margin:10px 0;border:none;border-radius:5px;
+}
+
+.modal-actions{display:flex;justify-content:space-between;}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🌸 Floréa Estética</h2>
+<button onclick="logout()">Sair</button>
+</header>
+
+<div class="container">
+
+<aside class="sidebar">
+<ul>
+<li onclick="trocarTela('dashboard')">🏠 Dashboard</li>
+<li onclick="trocarTela('clientes')">👩 Clientes</li>
+<li onclick="trocarTela('servicos')">💆 Serviços</li>
+<li onclick="trocarTela('agendamentos')">📅 Agendamentos</li>
+</ul>
+</aside>
+
+<main class="content">
+
+<section id="dashboard" class="tela ativa">
+<h1>Visão Geral</h1>
+
+<div class="cards">
+<div class="card">
+<h3>Clientes</h3>
+<p id="totalClientes">0</p>
+</div>
+
+<div class="card">
+<h3>Agendamentos</h3>
+<p id="agendamentosHoje">0</p>
+</div>
+
+<div class="card">
+<h3>Faturamento</h3>
+<p id="faturamento">R$ 0</p>
+</div>
+</div>
+</section>
+
+<section id="clientes" class="tela">
+<h1>Clientes</h1>
+<button onclick="abrirModal('cliente')">+ Novo Cliente</button>
+<ul id="listaClientes"></ul>
+</section>
+
+<section id="servicos" class="tela">
+<h1>Serviços</h1>
+<button onclick="abrirModal('servico')">+ Novo Serviço</button>
+<ul id="listaServicos"></ul>
+</section>
+
+<section id="agendamentos" class="tela">
+<h1>Agendamentos</h1>
+<button onclick="abrirModal('agendamento')">+ Novo Agendamento</button>
+<ul id="listaAgendamentos"></ul>
+</section>
+
+</main>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal">
+<div class="modal-content">
+<h2 id="modalTitulo"></h2>
+
+<input type="text" id="inputNome" placeholder="Nome">
+
+<input type="time" id="inputHora" style="display:none;">
+
+<div class="modal-actions">
+<button onclick="fecharModal()">Cancelar</button>
+<button onclick="salvarModal()">Salvar</button>
+</div>
+</div>
+</div>
+
+<script>
+// 🔐 LOGIN
+if(localStorage.getItem("logado") !== "true"){
+localStorage.setItem("logado","true"); // TEMPORÁRIO
+}
+
+/* DADOS */
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+let servicos = JSON.parse(localStorage.getItem("servicos")) || [];
+let agendamentos = JSON.parse(localStorage.getItem("agendamentos")) || [];
+let faturamento = Number(localStorage.getItem("faturamento")) || 0;
+
+function salvar(){
+localStorage.setItem("clientes", JSON.stringify(clientes));
+localStorage.setItem("servicos", JSON.stringify(servicos));
+localStorage.setItem("agendamentos", JSON.stringify(agendamentos));
+localStorage.setItem("faturamento", faturamento);
+}
+
+/* TELAS */
+function trocarTela(tela){
+document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa"));
+document.getElementById(tela).classList.add("ativa");
+}
+
+/* LOGOUT */
+function logout(){
+localStorage.clear();
+location.reload();
+}
+
+/* MODAL */
+let tipoModal = "";
+
+function abrirModal(tipo){
+tipoModal = tipo;
+
+document.getElementById("modal").style.display = "flex";
+
+document.getElementById("inputNome").value = "";
+document.getElementById("inputHora").value = "";
+
+document.getElementById("inputHora").style.display = "none";
+
+if(tipo === "cliente"){
+document.getElementById("modalTitulo").innerText = "Novo Cliente";
+}
+
+if(tipo === "servico"){
+document.getElementById("modalTitulo").innerText = "Novo Serviço";
+}
+
+if(tipo === "agendamento"){
+document.getElementById("modalTitulo").innerText = "Novo Agendamento";
+document.getElementById("inputHora").style.display = "block";
+}
+}
+
+function fecharModal(){
+document.getElementById("modal").style.display = "none";
+}
+
+function salvarModal(){
+const nome = document.getElementById("inputNome").value;
+const hora = document.getElementById("inputHora").value;
+
+if(!nome) return alert("Preencha!");
+
+if(tipoModal === "cliente"){
+clientes.push(nome);
+}
+
+if(tipoModal === "servico"){
+servicos.push(nome);
+}
+
+if(tipoModal === "agendamento"){
+if(!hora) return alert("Informe horário!");
+
+let existe = agendamentos.find(a => a.hora === hora);
+if(existe){
+alert("Horário ocupado!");
+return;
+}
+
+agendamentos.push({cliente: nome, hora});
+faturamento += 100;
+}
+
+fecharModal();
+render();
+}
+
+/* RENDER */
+function render(){
+document.getElementById("totalClientes").innerText = clientes.length;
+document.getElementById("agendamentosHoje").innerText = agendamentos.length;
+document.getElementById("faturamento").innerText = "R$ " + faturamento;
+
+renderClientes();
+renderServicos();
+renderAgendamentos();
+
+salvar();
+}
+
+/* CLIENTES */
+function renderClientes(){
+const lista = document.getElementById("listaClientes");
+lista.innerHTML = "";
+
+const frag = document.createDocumentFragment();
+
+clientes.forEach((c,i)=>{
+const li = document.createElement("li");
+
+const span = document.createElement("span");
+span.textContent = c;
+
+const btnDel = document.createElement("button");
+btnDel.textContent = "❌";
+btnDel.onclick = ()=>{clientes.splice(i,1); render();};
+
+li.appendChild(span);
+li.appendChild(btnDel);
+
+frag.appendChild(li);
+});
+
+lista.appendChild(frag);
+}
+
+/* SERVIÇOS */
+function renderServicos(){
+const lista = document.getElementById("listaServicos");
+lista.innerHTML = "";
+
+const frag = document.createDocumentFragment();
+
+servicos.forEach((s,i)=>{
+const li = document.createElement("li");
+
+const span = document.createElement("span");
+span.textContent = s;
+
+const btn = document.createElement("button");
+btn.textContent = "❌";
+btn.onclick = ()=>{servicos.splice(i,1); render();};
+
+li.appendChild(span);
+li.appendChild(btn);
+
+frag.appendChild(li);
+});
+
+lista.appendChild(frag);
+}
+
+/* AGENDAMENTOS */
+function renderAgendamentos(){
+const lista = document.getElementById("listaAgendamentos");
+lista.innerHTML = "";
+
+const frag = document.createDocumentFragment();
+
+agendamentos.forEach((a,i)=>{
+const li = document.createElement("li");
+
+const span = document.createElement("span");
+span.textContent = a.cliente + " - " + a.hora;
+
+const btn = document.createElement("button");
+btn.textContent = "❌";
+btn.onclick = ()=>{agendamentos.splice(i,1); render();};
+
+li.appendChild(span);
+li.appendChild(btn);
+
+frag.appendChild(li);
+});
+
+lista.appendChild(frag);
+}
+
+/* START */
+document.addEventListener("DOMContentLoaded", render);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<h1>Clientes</h1>
+
+<input type="text" id="nome" placeholder="Nome">
+<input type="text" id="telefone" placeholder="Telefone">
+<input type="text" id="email" placeholder="Email">
+
+<button onclick="cadastrar()">Cadastrar</button>
+
+<ul id="lista"></ul>
+
+<script>
+// 🔒 Proteção de login
+if(localStorage.getItem("logado") !== "true"){
+  window.location = "login.html";
+}
+
+// 📦 Carregar clientes
+let clientes = JSON.parse(localStorage.getItem("clientes")) || [];
+
+function salvar(){
+  localStorage.setItem("clientes", JSON.stringify(clientes));
+}
+
+// ➕ Cadastrar cliente
+function cadastrar(){
+  let nome = document.getElementById("nome").value;
+  let telefone = document.getElementById("telefone").value;
+  let email = document.getElementById("email").value;
+
+  if(nome === "" || telefone === "" || email === ""){
+    alert("Preencha todos os campos!");
+    return;
+  }
+
+  clientes.push({nome, telefone, email});
+  salvar();
+  listar();
+
+  // limpar campos
+  document.getElementById("nome").value = "";
+  document.getElementById("telefone").value = "";
+  document.getElementById("email").value = "";
+}
+
+// 📋 Listar clientes
+function listar(){
+  let lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  clientes.forEach((c, index) => {
+    let item = document.createElement("li");
+    item.innerHTML = `
+      ${c.nome} - ${c.telefone} - ${c.email}
+      <button onclick="remover(${index})">Excluir</button>
+    `;
+    lista.appendChild(item);
+  });
+}
+
+// ❌ Remover cliente
+function remover(index){
+  clientes.splice(index, 1);
+  salvar();
+  listar();
+}
+
+// iniciar lista
+listar();
+</script>
+
+</body>
+</html>

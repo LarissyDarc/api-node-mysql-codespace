@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Login - Floréa Estética</title>
+
+<style>
+body{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+background:#0f0f0f;
+font-family:Arial;
+color:white;
+}
+
+.card{
+background:#1a1a1a;
+padding:30px;
+border-radius:10px;
+width:300px;
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:none;
+border-radius:5px;
+}
+
+button{
+width:100%;
+padding:10px;
+background:#ff4d6d;
+border:none;
+color:white;
+cursor:pointer;
+border-radius:5px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>🌸 Floréa Estética</h2>
+
+  <input type="text" id="usuario" placeholder="Usuário">
+  <input type="password" id="senha" placeholder="Senha">
+
+  <button onclick="login()">Entrar</button>
+  <p id="erro" style="color:red;"></p>
+</div>
+
+<script>
+function login(){
+  let user = document.getElementById("usuario").value;
+  let pass = document.getElementById("senha").value;
+
+  if(user === "admin" && pass === "1234"){
+    localStorage.setItem("logado", "true");
+    window.location = "clientes.html";
+  } else {
+    document.getElementById("erro").innerText = "Usuário ou senha inválidos!";
+  }
+}
+</script>
+
+</body>
+</html>
